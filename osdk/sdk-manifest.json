@@ -1,0 +1,82 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-toi-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiToi",
+  "ontologySha256": "b4207e798fe6c2da748de920f1ad2749424c29fad98947fe6f06f7b6c95a4676",
+  "ontologyMetadataSha256": "358c35a5618f47887b368650ff945d751a46c22662adb240db4d98b2375f5cfa",
+  "sdkTreeSha256": "109f68af0dd3c07b158d7d40028b4c92cdff4e5e5971305797e2ba226194a56d",
+  "fileCount": 18,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "dea4dfc98c8e4c3870513f0e6a508383c2713dbff7656edbe544241961795d2a"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "efea12f60fbc35b331019848445659082b8d05e2f4818f2e27f5c87832037c43"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "51f1c720cc443eec36230a6fc1dad39950f114f9d0e834d4840d6261434581bf"
+    },
+    {
+      "path": "sdk/ontology/actions/deactivateComputeSite.ts",
+      "sha256": "00876d164c09e6e41e3d0da9835fbd56cad18e11c31c479fed80913445da8dec"
+    },
+    {
+      "path": "sdk/ontology/actions/reconcileOkibiDemand.ts",
+      "sha256": "defdfc2965b7c7ed78c5fcc5025f190d2a7c6e3d282b8c754e1f71a39e9cfd3e"
+    },
+    {
+      "path": "sdk/ontology/actions/recordMioFlo.ts",
+      "sha256": "600274f916703cd542ac5ad57c85c6047263229c628f817a49114c1ba635dca7"
+    },
+    {
+      "path": "sdk/ontology/actions/routeMovableJob.ts",
+      "sha256": "327c6a277d72ceadc7657df9fab89f184b0c0ded5e64813d1924e27ae3aa6ffc"
+    },
+    {
+      "path": "sdk/ontology/actions/scoreComputeSite.ts",
+      "sha256": "202768153a058641e13eb3436d11349010e4fcf9bdf553f0c64d284c5c72860e"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "fffaaf145a3810f01a6221af71a027c1c04c6a2786b49cb20fa72d178faade0a"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "776e7af5f0f62b9ae3bd0d76e407eb50cc6019ad3d9a7863ae9210dac2e2ec09"
+    },
+    {
+      "path": "sdk/ontology/objects/ComputeSite.ts",
+      "sha256": "a51e513051a45e31c93d4022c8b6569675f7e06bd3b47e62eb2a3b749fbe8688"
+    },
+    {
+      "path": "sdk/ontology/objects/MioFlo.ts",
+      "sha256": "9efe4f3fcca5cf074f730dc86f8e3b1e23042edc899e9cb5e90fcd3a3c344a60"
+    },
+    {
+      "path": "sdk/ontology/objects/MovableJob.ts",
+      "sha256": "e80651ec4df79f5c9d9c93786c05aeb953c6aad9cac1b9a9c5f2c404fdd080c6"
+    },
+    {
+      "path": "sdk/ontology/objects/OkibiHeatDemand.ts",
+      "sha256": "490d88de68310f21b1e3bdf0398db49a6260d02d19524af52ddfc076f8dc3f06"
+    },
+    {
+      "path": "sdk/ontology/objects/RoutingDecision.ts",
+      "sha256": "24a6aeb2feee35064aa8fb6977b0578fae447bdc29759bc76509afae3d72dfc8"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
