@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ComputeSite } from './ComputeSite.js';
-import type { MioFlo } from './MioFlo.js';
 import type { RoutingDecision } from './RoutingDecision.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -19,47 +18,39 @@ import type {
 
 export namespace MovableJob {
   export type PropertyKeys =
-    | 'carbonSavingsGrams'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'decisionId'
     | 'egressPermitted'
     | 'energyBudgetKwh'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isMovable'
-    | 'isPinned'
-    | 'jobId'
-    | 'jobLabel'
-    | 'latencyBound'
-    | 'siteId'
+    | 'isLatencyBound'
+    | 'jobName'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'submittedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly decisionSubject: $SingleLinkAccessor<RoutingDecision>;
-    readonly generatedFlos: MioFlo.ObjectSet;
-    readonly hostingSite: $SingleLinkAccessor<ComputeSite>;
+    readonly decisionJob: $SingleLinkAccessor<RoutingDecision>;
+    readonly routedJobs: ComputeSite.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CarbonSavingsGrams'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly carbonSavingsGrams: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DecisionId'
-     */
-    readonly decisionId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,6 +66,12 @@ export namespace MovableJob {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -87,39 +84,33 @@ export namespace MovableJob {
     /**
      *   property status: active
      *
-     *   display name: 'IsMovable'
+     *   display name: 'IsLatencyBound'
      */
-    readonly isMovable: $PropType['boolean'] | undefined;
+    readonly isLatencyBound: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsPinned'
+     *   display name: 'JobName'
      */
-    readonly isPinned: $PropType['boolean'] | undefined;
+    readonly jobName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'JobId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly jobId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'JobLabel'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly jobLabel: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LatencyBound'
+     *   display name: 'SubmittedAt'
      */
-    readonly latencyBound: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SiteId'
-     */
-    readonly siteId: $PropType['string'] | undefined;
+    readonly submittedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -153,16 +144,16 @@ export interface MovableJob extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'MovableJob';
-  primaryKeyApiName: 'jobId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: MovableJob.ObjectSet;
     props: MovableJob.Props;
     linksType: MovableJob.Links;
     strictProps: MovableJob.StrictProps;
-    requiredProps: 'jobId';
+    requiredProps: 'entityId';
     apiName: 'MovableJob';
-    description: 'A deferrable compute workload that can be routed to any site with sufficient capacity; never coerced if latency-bound or pinned.';
+    description: 'A deferrable compute workload that can be routed across sites as an energy-flow valve.';
     displayName: 'Movable Job';
     icon: {
       type: 'blueprint';
@@ -171,38 +162,31 @@ export interface MovableJob extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      decisionSubject: $ObjectMetadata.Link<RoutingDecision, false>;
-      generatedFlos: $ObjectMetadata.Link<MioFlo, true>;
-      hostingSite: $ObjectMetadata.Link<ComputeSite, false>;
+      decisionJob: $ObjectMetadata.Link<RoutingDecision, false>;
+      routedJobs: $ObjectMetadata.Link<ComputeSite, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'jobId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CarbonSavingsGrams'
+       *   display name: 'CanonicalTargetId'
        */
-      carbonSavingsGrams: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DecisionId'
-       */
-      decisionId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,6 +202,12 @@ export interface MovableJob extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -230,39 +220,33 @@ export interface MovableJob extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsMovable'
+       *   display name: 'IsLatencyBound'
        */
-      isMovable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isLatencyBound: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsPinned'
+       *   display name: 'JobName'
        */
-      isPinned: $PropertyDef<'boolean', 'nullable', 'single'>;
+      jobName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'JobId'
+       *   display name: 'OntologyVerificationState'
        */
-      jobId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'JobLabel'
+       *   display name: 'RepositoryAnchorId'
        */
-      jobLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LatencyBound'
+       *   display name: 'SubmittedAt'
        */
-      latencyBound: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SiteId'
-       */
-      siteId: $PropertyDef<'string', 'nullable', 'single'>;
+      submittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -278,7 +262,7 @@ export interface MovableJob extends $ObjectTypeDefinition {
     };
     rid: 'ri.MovableJob';
     status: 'ACTIVE';
-    titleProperty: 'jobId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -288,7 +272,7 @@ export const MovableJob = {
   type: 'object',
   apiName: 'MovableJob',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'jobId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.MovableJob',

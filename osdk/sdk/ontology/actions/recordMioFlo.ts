@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordMioFlo {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    avoidedCarbonGrams: {
-      displayName: 'AvoidedCarbonGrams';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -29,20 +29,20 @@ export namespace recordMioFlo {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    floId: {
-      displayName: 'FloId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    floLabel: {
-      displayName: 'FloLabel';
+    flowType: {
+      displayName: 'FlowType';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,8 +53,14 @@ export namespace recordMioFlo {
       nullable: false;
       type: 'string';
     };
-    jobId: {
-      displayName: 'JobId';
+    isValidated: {
+      displayName: 'IsValidated';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -62,17 +68,11 @@ export namespace recordMioFlo {
     recordedAt: {
       displayName: 'RecordedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
-    reusableHeatKwh: {
-      displayName: 'ReusableHeatKwh';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
-    sourceJobId: {
-      displayName: 'SourceJobId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -89,43 +89,51 @@ export namespace recordMioFlo {
       nullable: false;
       type: 'string';
     };
+    volumeKwh: {
+      displayName: 'VolumeKwh';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
   };
 
   /**
-   * Create a flo ledger entry capturing avoided carbon and reusable heat from a completed routed job.
+   * Record an energy or heat flow event between a compute site and an okibi heat demand.
    */
   export interface Params {
-    readonly avoidedCarbonGrams: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly floId: ActionParam.PrimitiveType<'string'>;
-
-    readonly floLabel: ActionParam.PrimitiveType<'string'>;
+    readonly flowType: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly jobId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly isValidated?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly recordedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly reusableHeatKwh: ActionParam.PrimitiveType<'double'>;
+    readonly recordedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly sourceJobId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly volumeKwh: ActionParam.PrimitiveType<'double'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create a flo ledger entry capturing avoided carbon and reusable heat from a completed routed job.
+     * Record an energy or heat flow event between a compute site and an okibi heat demand.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordMioFlo.Params,
@@ -140,30 +148,31 @@ export namespace recordMioFlo {
 }
 
 /**
- * Create a flo ledger entry capturing avoided carbon and reusable heat from a completed routed job.
+ * Record an energy or heat flow event between a compute site and an okibi heat demand.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} avoidedCarbonGrams
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} floId
- * @param {ActionParam.PrimitiveType<"string">} floLabel
+ * @param {ActionParam.PrimitiveType<"string">} flowType
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [jobId]
- * @param {ActionParam.PrimitiveType<"timestamp">} [recordedAt]
- * @param {ActionParam.PrimitiveType<"double">} reusableHeatKwh
- * @param {ActionParam.PrimitiveType<"string">} [sourceJobId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isValidated]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} recordedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"double">} volumeKwh
  */
 export interface recordMioFlo extends ActionDefinition<recordMioFlo.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordMioFlo';
-    description: 'Create a flo ledger entry capturing avoided carbon and reusable heat from a completed routed job.';
+    description: 'Record an energy or heat flow event between a compute site and an okibi heat demand.';
     displayName: 'Record Mio Flo';
     modifiedEntities: {
       MioFlo: {

@@ -2,7 +2,7 @@
   "actionTypes": {
     "deactivate-compute-site": {
       "apiName": "deactivate-compute-site",
-      "description": "Set isActive to false, preventing new job routing to this site while preserving existing assignments.",
+      "description": "Mark a compute site as inactive, preventing new job routing to it.",
       "displayName": "Deactivate Compute Site",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "carbonFactor": {
           "dataType": {
             "type": "double"
@@ -38,21 +47,21 @@
           "required": true,
           "typeClasses": []
         },
-        "decisionId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DecisionId",
-          "required": false,
-          "typeClasses": []
-        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -127,13 +136,22 @@
           "required": false,
           "typeClasses": []
         },
-        "siteId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SiteId",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "siteName": {
@@ -187,7 +205,7 @@
     },
     "reconcile-okibi-demand": {
       "apiName": "reconcile-okibi-demand",
-      "description": "Update currentSupplyKwh and isSatisfied based on active heat-sink links from ComputeSites.",
+      "description": "Reconcile fulfilled heat against required heat for an okibi demand record.",
       "displayName": "Reconcile Okibi Demand",
       "operations": [
         {
@@ -196,6 +214,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -205,30 +232,12 @@
           "required": true,
           "typeClasses": []
         },
-        "currentSupplyKwh": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "CurrentSupplyKwh",
-          "required": true,
-          "typeClasses": []
-        },
-        "demandId": {
+        "demandName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DemandId",
-          "required": true,
-          "typeClasses": []
-        },
-        "demandLabel": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DemandLabel",
+          "displayName": "DemandName",
           "required": true,
           "typeClasses": []
         },
@@ -238,6 +247,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -267,6 +285,15 @@
               }
             }
           }
+        },
+        "fulfilledHeatKwh": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "FulfilledHeatKwh",
+          "required": true,
+          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -303,21 +330,39 @@
             }
           }
         },
-        "isSatisfied": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsSatisfied",
-          "required": false,
-          "typeClasses": []
-        },
-        "lastUpdatedAt": {
+        "lastReconciledAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastUpdatedAt",
+          "displayName": "LastReconciledAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "reconciliationStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ReconciliationStatus",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -328,15 +373,6 @@
           "description": "",
           "displayName": "RequiredHeatKwh",
           "required": true,
-          "typeClasses": []
-        },
-        "siteId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SiteId",
-          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -363,7 +399,7 @@
     },
     "record-mio-flo": {
       "apiName": "record-mio-flo",
-      "description": "Create a flo ledger entry capturing avoided carbon and reusable heat from a completed routed job.",
+      "description": "Record an energy or heat flow event between a compute site and an okibi heat demand.",
       "displayName": "Record Mio Flo",
       "operations": [
         {
@@ -372,13 +408,13 @@
         }
       ],
       "parameters": {
-        "avoidedCarbonGrams": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "AvoidedCarbonGrams",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -396,6 +432,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -426,21 +471,12 @@
             }
           }
         },
-        "floId": {
+        "flowType": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "FloId",
-          "required": true,
-          "typeClasses": []
-        },
-        "floLabel": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "FloLabel",
+          "displayName": "FlowType",
           "required": true,
           "typeClasses": []
         },
@@ -479,12 +515,21 @@
             }
           }
         },
-        "jobId": {
+        "isValidated": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsValidated",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "JobId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -494,24 +539,15 @@
           },
           "description": "",
           "displayName": "RecordedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "reusableHeatKwh": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "ReusableHeatKwh",
           "required": true,
           "typeClasses": []
         },
-        "sourceJobId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceJobId",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -532,6 +568,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "volumeKwh": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "VolumeKwh",
+          "required": true,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.record-mio-flo",
@@ -539,7 +584,7 @@
     },
     "route-movable-job": {
       "apiName": "route-movable-job",
-      "description": "Select the highest-scoring eligible ComputeSite for a movable job, create a RoutingDecision, and link the job to the site. Refuses to route pinned or latency-bound jobs.",
+      "description": "Route a deferrable job to the highest-scoring eligible compute site and create a RoutingDecision.",
       "displayName": "Route Movable Job",
       "operations": [
         {
@@ -548,12 +593,12 @@
         }
       ],
       "parameters": {
-        "carbonSavingsGrams": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CarbonSavingsGrams",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -564,15 +609,6 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
-          "typeClasses": []
-        },
-        "decisionId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DecisionId",
-          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -590,7 +626,16 @@
           },
           "description": "",
           "displayName": "EnergyBudgetKwh",
-          "required": false,
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
           "typeClasses": []
         },
         "executionMode": {
@@ -655,57 +700,48 @@
             }
           }
         },
-        "isMovable": {
+        "isLatencyBound": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsMovable",
+          "displayName": "IsLatencyBound",
           "required": true,
           "typeClasses": []
         },
-        "isPinned": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsPinned",
-          "required": true,
-          "typeClasses": []
-        },
-        "jobId": {
+        "jobName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "JobId",
+          "displayName": "JobName",
           "required": true,
           "typeClasses": []
         },
-        "jobLabel": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "JobLabel",
-          "required": true,
-          "typeClasses": []
-        },
-        "latencyBound": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "LatencyBound",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "siteId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SiteId",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "submittedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SubmittedAt",
           "required": false,
           "typeClasses": []
         },
@@ -733,7 +769,7 @@
     },
     "score-compute-site": {
       "apiName": "score-compute-site",
-      "description": "Recompute the composite site score using the weighted formula (carbon, renewable, cooling, heat-sink, transparency) and update lastScoredAt.",
+      "description": "Recompute the composite site score using carbon-factor, surplus-renewable, cooling-factor, heat-sink-bonus, and transparency weights.",
       "displayName": "Score Compute Site",
       "operations": [
         {
@@ -742,6 +778,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "carbonFactor": {
           "dataType": {
             "type": "double"
@@ -769,21 +814,21 @@
           "required": true,
           "typeClasses": []
         },
-        "decisionId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DecisionId",
-          "required": false,
-          "typeClasses": []
-        },
         "egressPermitted": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -858,13 +903,22 @@
           "required": false,
           "typeClasses": []
         },
-        "siteId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SiteId",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "siteName": {
@@ -919,117 +973,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-toi under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "ComputeSite": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1038,28 +1084,47 @@
       },
       "linkTypes": [
         {
-          "apiName": "assignedJobs",
-          "cardinality": "MANY",
-          "displayName": "assignedJobs",
-          "linkTypeRid": "ri.ComputeSite.site-assigned-jobs.MovableJob",
+          "apiName": "routingSite",
+          "cardinality": "ONE",
+          "displayName": "routingSite",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.MovableJob.job-routed-to-site.ComputeSite",
           "objectTypeApiName": "MovableJob",
           "status": "ACTIVE"
         },
         {
-          "apiName": "feedsDemands",
+          "apiName": "fedDemands",
           "cardinality": "MANY",
-          "displayName": "feedsDemands",
-          "linkTypeRid": "ri.ComputeSite.site-feeds-okibi.OkibiHeatDemand",
+          "displayName": "fedDemands",
+          "linkTypeRid": "ri.ComputeSite.site-feeds-heat-to-demand.OkibiHeatDemand",
           "objectTypeApiName": "OkibiHeatDemand",
           "status": "ACTIVE"
         },
         {
-          "apiName": "decisionRecord",
+          "apiName": "decisionSite",
           "cardinality": "ONE",
-          "displayName": "decisionRecord",
-          "foreignKeyPropertyApiName": "decisionId",
-          "linkTypeRid": "ri.RoutingDecision.decision-selected-site.ComputeSite",
+          "displayName": "decisionSite",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.RoutingDecision.decision-at-site.ComputeSite",
           "objectTypeApiName": "RoutingDecision",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.toi-compute-thermal-routing-to-repository-anchor.ComputeSite",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.toi-compute-thermal-routing-to-canonical-parent.ComputeSite",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1067,7 +1132,7 @@
         "aliases": [],
         "apiName": "ComputeSite",
         "datasources": [],
-        "description": "A physical or logical location where compute jobs can execute, scored by carbon, cooling, heat-sink, and transparency factors.",
+        "description": "A physical location hosting compute capacity, scored on carbon, renewable surplus, cooling, heat-sink, and transparency factors.",
         "displayName": "Compute Site",
         "icon": {
           "color": "#2D72D2",
@@ -1075,8 +1140,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "siteId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ComputeSite.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "carbonFactor": {
             "dataType": {
               "type": "double"
@@ -1113,24 +1190,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "decisionId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DecisionId",
-            "rid": "ri.ComputeSite.decisionId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
             "rid": "ri.ComputeSite.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.ComputeSite.entityId",
             "status": {
               "type": "active"
             },
@@ -1173,12 +1250,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "siteId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SiteId",
-            "rid": "ri.ComputeSite.siteId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ComputeSite.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ComputeSite.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1248,14 +1337,14 @@
         },
         "rid": "ri.ComputeSite",
         "status": "ACTIVE",
-        "titleProperty": "siteId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "MioFlo": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1264,12 +1353,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceJob",
-          "cardinality": "ONE",
-          "displayName": "sourceJob",
-          "foreignKeyPropertyApiName": "jobId",
-          "linkTypeRid": "ri.MovableJob.job-generated-flo.MioFlo",
-          "objectTypeApiName": "MovableJob",
+          "apiName": "targetDemands",
+          "cardinality": "MANY",
+          "displayName": "targetDemands",
+          "linkTypeRid": "ri.MioFlo.flow-from-site-to-demand.OkibiHeatDemand",
+          "objectTypeApiName": "OkibiHeatDemand",
           "status": "ACTIVE"
         }
       ],
@@ -1277,7 +1365,7 @@
         "aliases": [],
         "apiName": "MioFlo",
         "datasources": [],
-        "description": "A unit of routed savings representing avoided carbon and reusable heat, tracked as a cumulative ledger entry.",
+        "description": "A flow record tracking energy and heat movement between compute sites and okibi demands.",
         "displayName": "Mio Flo",
         "icon": {
           "color": "#2D72D2",
@@ -1285,14 +1373,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "floId",
+        "primaryKey": "entityId",
         "properties": {
-          "avoidedCarbonGrams": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "AvoidedCarbonGrams",
-            "rid": "ri.MioFlo.avoidedCarbonGrams",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MioFlo.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1323,6 +1411,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.MioFlo.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1335,24 +1435,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "floId": {
+          "flowType": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "FloId",
-            "rid": "ri.MioFlo.floId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "floLabel": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "FloLabel",
-            "rid": "ri.MioFlo.floLabel",
+            "displayName": "FlowType",
+            "rid": "ri.MioFlo.flowType",
             "status": {
               "type": "active"
             },
@@ -1371,12 +1459,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "jobId": {
+          "isValidated": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsValidated",
+            "rid": "ri.MioFlo.isValidated",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "JobId",
-            "rid": "ri.MioFlo.jobId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MioFlo.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1395,24 +1495,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "reusableHeatKwh": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "ReusableHeatKwh",
-            "rid": "ri.MioFlo.reusableHeatKwh",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "sourceJobId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceJobId",
-            "rid": "ri.MioFlo.sourceJobId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MioFlo.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1442,18 +1530,30 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "volumeKwh": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "VolumeKwh",
+            "rid": "ri.MioFlo.volumeKwh",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.MioFlo",
         "status": "ACTIVE",
-        "titleProperty": "floId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "MovableJob": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1462,27 +1562,18 @@
       },
       "linkTypes": [
         {
-          "apiName": "hostingSite",
-          "cardinality": "ONE",
-          "displayName": "hostingSite",
-          "foreignKeyPropertyApiName": "siteId",
-          "linkTypeRid": "ri.ComputeSite.site-assigned-jobs.MovableJob",
+          "apiName": "routedJobs",
+          "cardinality": "MANY",
+          "displayName": "routedJobs",
+          "linkTypeRid": "ri.MovableJob.job-routed-to-site.ComputeSite",
           "objectTypeApiName": "ComputeSite",
           "status": "ACTIVE"
         },
         {
-          "apiName": "generatedFlos",
-          "cardinality": "MANY",
-          "displayName": "generatedFlos",
-          "linkTypeRid": "ri.MovableJob.job-generated-flo.MioFlo",
-          "objectTypeApiName": "MioFlo",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "decisionSubject",
+          "apiName": "decisionJob",
           "cardinality": "ONE",
-          "displayName": "decisionSubject",
-          "foreignKeyPropertyApiName": "decisionId",
+          "displayName": "decisionJob",
+          "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.RoutingDecision.decision-for-job.MovableJob",
           "objectTypeApiName": "RoutingDecision",
           "status": "ACTIVE"
@@ -1492,7 +1583,7 @@
         "aliases": [],
         "apiName": "MovableJob",
         "datasources": [],
-        "description": "A deferrable compute workload that can be routed to any site with sufficient capacity; never coerced if latency-bound or pinned.",
+        "description": "A deferrable compute workload that can be routed across sites as an energy-flow valve.",
         "displayName": "Movable Job",
         "icon": {
           "color": "#2D72D2",
@@ -1500,14 +1591,14 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "jobId",
+        "primaryKey": "entityId",
         "properties": {
-          "carbonSavingsGrams": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "CarbonSavingsGrams",
-            "rid": "ri.MovableJob.carbonSavingsGrams",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MovableJob.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1520,18 +1611,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.MovableJob.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "decisionId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DecisionId",
-            "rid": "ri.MovableJob.decisionId",
             "status": {
               "type": "active"
             },
@@ -1562,6 +1641,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.MovableJob.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1586,72 +1677,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isMovable": {
+          "isLatencyBound": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsMovable",
-            "rid": "ri.MovableJob.isMovable",
+            "displayName": "IsLatencyBound",
+            "rid": "ri.MovableJob.isLatencyBound",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPinned": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsPinned",
-            "rid": "ri.MovableJob.isPinned",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "jobId": {
+          "jobName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "JobId",
-            "rid": "ri.MovableJob.jobId",
+            "displayName": "JobName",
+            "rid": "ri.MovableJob.jobName",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "jobLabel": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "JobLabel",
-            "rid": "ri.MovableJob.jobLabel",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MovableJob.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "latencyBound": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "LatencyBound",
-            "rid": "ri.MovableJob.latencyBound",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "siteId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SiteId",
-            "rid": "ri.MovableJob.siteId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MovableJob.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "submittedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "SubmittedAt",
+            "rid": "ri.MovableJob.submittedAt",
             "status": {
               "type": "active"
             },
@@ -1685,14 +1764,14 @@
         },
         "rid": "ri.MovableJob",
         "status": "ACTIVE",
-        "titleProperty": "jobId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "OkibiHeatDemand": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1701,12 +1780,21 @@
       },
       "linkTypes": [
         {
-          "apiName": "receivingDemand",
+          "apiName": "feedingSite",
           "cardinality": "ONE",
-          "displayName": "receivingDemand",
-          "foreignKeyPropertyApiName": "siteId",
-          "linkTypeRid": "ri.ComputeSite.site-feeds-okibi.OkibiHeatDemand",
+          "displayName": "feedingSite",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ComputeSite.site-feeds-heat-to-demand.OkibiHeatDemand",
           "objectTypeApiName": "ComputeSite",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "sourceFlow",
+          "cardinality": "ONE",
+          "displayName": "sourceFlow",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.MioFlo.flow-from-site-to-demand.OkibiHeatDemand",
+          "objectTypeApiName": "MioFlo",
           "status": "ACTIVE"
         }
       ],
@@ -1714,7 +1802,7 @@
         "aliases": [],
         "apiName": "OkibiHeatDemand",
         "datasources": [],
-        "description": "A thermal demand node that receives waste heat from compute sites, converting compute waste into useful thermal energy.",
+        "description": "A thermal demand record that receives waste heat from compute sites via the Energy Order Protocol.",
         "displayName": "Okibi Heat Demand",
         "icon": {
           "color": "#2D72D2",
@@ -1722,8 +1810,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "demandId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.OkibiHeatDemand.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1736,36 +1836,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "currentSupplyKwh": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "CurrentSupplyKwh",
-            "rid": "ri.OkibiHeatDemand.currentSupplyKwh",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "demandId": {
+          "demandName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DemandId",
-            "rid": "ri.OkibiHeatDemand.demandId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "demandLabel": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DemandLabel",
-            "rid": "ri.OkibiHeatDemand.demandLabel",
+            "displayName": "DemandName",
+            "rid": "ri.OkibiHeatDemand.demandName",
             "status": {
               "type": "active"
             },
@@ -1784,12 +1860,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.OkibiHeatDemand.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
             },
             "displayName": "ExecutionMode",
             "rid": "ri.OkibiHeatDemand.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "fulfilledHeatKwh": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "FulfilledHeatKwh",
+            "rid": "ri.OkibiHeatDemand.fulfilledHeatKwh",
             "status": {
               "type": "active"
             },
@@ -1808,24 +1908,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isSatisfied": {
+          "lastReconciledAt": {
             "dataType": {
-              "type": "boolean"
+              "type": "timestamp"
             },
-            "displayName": "IsSatisfied",
-            "rid": "ri.OkibiHeatDemand.isSatisfied",
+            "displayName": "LastReconciledAt",
+            "rid": "ri.OkibiHeatDemand.lastReconciledAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastUpdatedAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastUpdatedAt",
-            "rid": "ri.OkibiHeatDemand.lastUpdatedAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.OkibiHeatDemand.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "reconciliationStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ReconciliationStatus",
+            "rid": "ri.OkibiHeatDemand.reconciliationStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.OkibiHeatDemand.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1838,18 +1962,6 @@
             },
             "displayName": "RequiredHeatKwh",
             "rid": "ri.OkibiHeatDemand.requiredHeatKwh",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "siteId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "SiteId",
-            "rid": "ri.OkibiHeatDemand.siteId",
             "status": {
               "type": "active"
             },
@@ -1883,14 +1995,14 @@
         },
         "rid": "ri.OkibiHeatDemand",
         "status": "ACTIVE",
-        "titleProperty": "demandId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "RoutingDecision": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1899,19 +2011,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "selectedByDecisions",
+          "apiName": "decisions",
           "cardinality": "MANY",
-          "displayName": "selectedByDecisions",
-          "linkTypeRid": "ri.RoutingDecision.decision-selected-site.ComputeSite",
-          "objectTypeApiName": "ComputeSite",
+          "displayName": "decisions",
+          "linkTypeRid": "ri.RoutingDecision.decision-for-job.MovableJob",
+          "objectTypeApiName": "MovableJob",
           "status": "ACTIVE"
         },
         {
-          "apiName": "decisionsForJobs",
+          "apiName": "siteDecisions",
           "cardinality": "MANY",
-          "displayName": "decisionsForJobs",
-          "linkTypeRid": "ri.RoutingDecision.decision-for-job.MovableJob",
-          "objectTypeApiName": "MovableJob",
+          "displayName": "siteDecisions",
+          "linkTypeRid": "ri.RoutingDecision.decision-at-site.ComputeSite",
+          "objectTypeApiName": "ComputeSite",
           "status": "ACTIVE"
         }
       ],
@@ -1919,7 +2031,7 @@
         "aliases": [],
         "apiName": "RoutingDecision",
         "datasources": [],
-        "description": "An immutable record of a site-selection decision made by the toi scoring engine for a movable job.",
+        "description": "An immutable record of where a movable job was routed and the score that drove the decision.",
         "displayName": "Routing Decision",
         "icon": {
           "color": "#2D72D2",
@@ -1927,8 +2039,32 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "decisionId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RoutingDecision.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "compositeScore": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "CompositeScore",
+            "rid": "ri.RoutingDecision.compositeScore",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1953,24 +2089,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "decisionId": {
+          "decisionRationale": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DecisionId",
-            "rid": "ri.RoutingDecision.decisionId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "decisionScore": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "DecisionScore",
-            "rid": "ri.RoutingDecision.decisionScore",
+            "displayName": "DecisionRationale",
+            "rid": "ri.RoutingDecision.decisionRationale",
             "status": {
               "type": "active"
             },
@@ -1983,6 +2107,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.RoutingDecision.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.RoutingDecision.entityId",
             "status": {
               "type": "active"
             },
@@ -2013,12 +2149,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "selectedSiteId": {
+          "isFinalized": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsFinalized",
+            "rid": "ri.RoutingDecision.isFinalized",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SelectedSiteId",
-            "rid": "ri.RoutingDecision.selectedSiteId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RoutingDecision.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RoutingDecision.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2048,13 +2208,70 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "wasCoerced": {
+          }
+        },
+        "rid": "ri.RoutingDecision",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "toiComputeThermalRoutingGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "toiComputeThermalRoutingGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.toi-compute-thermal-routing-to-repository-anchor.ComputeSite",
+          "objectTypeApiName": "ComputeSite",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "WasCoerced",
-            "rid": "ri.RoutingDecision.wasCoerced",
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
             "status": {
               "type": "active"
             },
@@ -2062,59 +2279,112 @@
             "visibility": "NORMAL"
           }
         },
-        "rid": "ri.RoutingDecision",
+        "rid": "ri.gov.RepositoryAnchor",
         "status": "ACTIVE",
-        "titleProperty": "decisionId"
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "toiComputeThermalRoutingDomainItems",
+          "cardinality": "MANY",
+          "displayName": "toiComputeThermalRoutingDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.toi-compute-thermal-routing-to-canonical-parent.ComputeSite",
+          "objectTypeApiName": "ComputeSite",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiToi",
-    "description": "Models the Energy Order Protocol's compute leg: scoring sites, routing movable jobs, and tracking carbon and heat savings as flo.",
-    "displayName": "Toi Compute Routing Ontology",
+    "description": "Ontology for routing deferrable compute jobs to energy-optimal sites and feeding waste heat to okibi demand.",
+    "displayName": "Toi Compute Thermal Routing",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-toi-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

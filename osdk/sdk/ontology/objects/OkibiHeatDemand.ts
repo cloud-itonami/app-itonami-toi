@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ComputeSite } from './ComputeSite.js';
+import type { MioFlo } from './MioFlo.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,25 +18,34 @@ import type {
 
 export namespace OkibiHeatDemand {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'currentSupplyKwh'
-    | 'demandId'
-    | 'demandLabel'
+    | 'demandName'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
+    | 'fulfilledHeatKwh'
     | 'governanceStatus'
-    | 'isSatisfied'
-    | 'lastUpdatedAt'
+    | 'lastReconciledAt'
+    | 'ontologyVerificationState'
+    | 'reconciliationStatus'
+    | 'repositoryAnchorId'
     | 'requiredHeatKwh'
-    | 'siteId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly receivingDemand: $SingleLinkAccessor<ComputeSite>;
+    readonly feedingSite: $SingleLinkAccessor<ComputeSite>;
+    readonly sourceFlow: $SingleLinkAccessor<MioFlo>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -45,21 +55,9 @@ export namespace OkibiHeatDemand {
     /**
      *   property status: active
      *
-     *   display name: 'CurrentSupplyKwh'
+     *   display name: 'DemandName'
      */
-    readonly currentSupplyKwh: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DemandId'
-     */
-    readonly demandId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'DemandLabel'
-     */
-    readonly demandLabel: $PropType['string'] | undefined;
+    readonly demandName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,9 +67,21 @@ export namespace OkibiHeatDemand {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'FulfilledHeatKwh'
+     */
+    readonly fulfilledHeatKwh: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -81,27 +91,33 @@ export namespace OkibiHeatDemand {
     /**
      *   property status: active
      *
-     *   display name: 'IsSatisfied'
+     *   display name: 'LastReconciledAt'
      */
-    readonly isSatisfied: $PropType['boolean'] | undefined;
+    readonly lastReconciledAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastUpdatedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastUpdatedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReconciliationStatus'
+     */
+    readonly reconciliationStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'RequiredHeatKwh'
      */
     readonly requiredHeatKwh: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SiteId'
-     */
-    readonly siteId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -135,16 +151,16 @@ export interface OkibiHeatDemand extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'OkibiHeatDemand';
-  primaryKeyApiName: 'demandId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: OkibiHeatDemand.ObjectSet;
     props: OkibiHeatDemand.Props;
     linksType: OkibiHeatDemand.Links;
     strictProps: OkibiHeatDemand.StrictProps;
-    requiredProps: 'demandId';
+    requiredProps: 'entityId';
     apiName: 'OkibiHeatDemand';
-    description: 'A thermal demand node that receives waste heat from compute sites, converting compute waste into useful thermal energy.';
+    description: 'A thermal demand record that receives waste heat from compute sites via the Energy Order Protocol.';
     displayName: 'Okibi Heat Demand';
     icon: {
       type: 'blueprint';
@@ -153,18 +169,25 @@ export interface OkibiHeatDemand extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      receivingDemand: $ObjectMetadata.Link<ComputeSite, false>;
+      feedingSite: $ObjectMetadata.Link<ComputeSite, false>;
+      sourceFlow: $ObjectMetadata.Link<MioFlo, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'demandId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -174,21 +197,9 @@ export interface OkibiHeatDemand extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CurrentSupplyKwh'
+       *   display name: 'DemandName'
        */
-      currentSupplyKwh: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DemandId'
-       */
-      demandId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DemandLabel'
-       */
-      demandLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      demandName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,9 +209,21 @@ export interface OkibiHeatDemand extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FulfilledHeatKwh'
+       */
+      fulfilledHeatKwh: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,27 +233,33 @@ export interface OkibiHeatDemand extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSatisfied'
+       *   display name: 'LastReconciledAt'
        */
-      isSatisfied: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastReconciledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastUpdatedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastUpdatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReconciliationStatus'
+       */
+      reconciliationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'RequiredHeatKwh'
        */
       requiredHeatKwh: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SiteId'
-       */
-      siteId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,7 +275,7 @@ export interface OkibiHeatDemand extends $ObjectTypeDefinition {
     };
     rid: 'ri.OkibiHeatDemand';
     status: 'ACTIVE';
-    titleProperty: 'demandId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -256,7 +285,7 @@ export const OkibiHeatDemand = {
   type: 'object',
   apiName: 'OkibiHeatDemand',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'demandId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.OkibiHeatDemand',
