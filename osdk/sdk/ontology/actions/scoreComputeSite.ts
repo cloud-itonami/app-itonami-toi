@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace scoreComputeSite {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     carbonFactor: {
       displayName: 'CarbonFactor';
       multiplicity: false;
@@ -29,17 +35,17 @@ export namespace scoreComputeSite {
       nullable: false;
       type: 'timestamp';
     };
-    decisionId: {
-      displayName: 'DecisionId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -59,10 +65,16 @@ export namespace scoreComputeSite {
       nullable: true;
       type: 'double';
     };
-    siteId: {
-      displayName: 'SiteId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     siteName: {
@@ -98,18 +110,20 @@ export namespace scoreComputeSite {
   };
 
   /**
-   * Recompute the composite site score using the weighted formula (carbon, renewable, cooling, heat-sink, transparency) and update lastScoredAt.
+   * Recompute the composite site score using carbon-factor, surplus-renewable, cooling-factor, heat-sink-bonus, and transparency weights.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly carbonFactor: ActionParam.PrimitiveType<'double'>;
 
     readonly coolingFactor?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly decisionId?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -117,7 +131,9 @@ export namespace scoreComputeSite {
 
     readonly heatSinkBonus?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly siteId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly siteName: ActionParam.PrimitiveType<'string'>;
 
@@ -133,7 +149,7 @@ export namespace scoreComputeSite {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Recompute the composite site score using the weighted formula (carbon, renewable, cooling, heat-sink, transparency) and update lastScoredAt.
+     * Recompute the composite site score using carbon-factor, surplus-renewable, cooling-factor, heat-sink-bonus, and transparency weights.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: scoreComputeSite.Params,
@@ -148,21 +164,23 @@ export namespace scoreComputeSite {
 }
 
 /**
- * Recompute the composite site score using the weighted formula (carbon, renewable, cooling, heat-sink, transparency) and update lastScoredAt.
+ * Recompute the composite site score using carbon-factor, surplus-renewable, cooling-factor, heat-sink-bonus, and transparency weights.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"double">} carbonFactor
  * @param {ActionParam.PrimitiveType<"double">} [coolingFactor]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [decisionId]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"double">} [heatSinkBonus]
- * @param {ActionParam.PrimitiveType<"string">} siteId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} siteName
  * @param {ActionParam.PrimitiveType<"double">} surplusRenewable
  * @param {ActionParam.PrimitiveType<"double">} [transparency]
@@ -172,7 +190,7 @@ export namespace scoreComputeSite {
 export interface scoreComputeSite extends ActionDefinition<scoreComputeSite.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'scoreComputeSite';
-    description: 'Recompute the composite site score using the weighted formula (carbon, renewable, cooling, heat-sink, transparency) and update lastScoredAt.';
+    description: 'Recompute the composite site score using carbon-factor, surplus-renewable, cooling-factor, heat-sink-bonus, and transparency weights.';
     displayName: 'Score Compute Site';
     modifiedEntities: {
       ComputeSite: {

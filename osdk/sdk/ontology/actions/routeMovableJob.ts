@@ -11,23 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace routeMovableJob {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    carbonSavingsGrams: {
-      displayName: 'CarbonSavingsGrams';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    decisionId: {
-      displayName: 'DecisionId';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -38,8 +32,14 @@ export namespace routeMovableJob {
     energyBudgetKwh: {
       displayName: 'EnergyBudgetKwh';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'double';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,41 +53,35 @@ export namespace routeMovableJob {
       nullable: false;
       type: 'string';
     };
-    isMovable: {
-      displayName: 'IsMovable';
+    isLatencyBound: {
+      displayName: 'IsLatencyBound';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    isPinned: {
-      displayName: 'IsPinned';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    jobId: {
-      displayName: 'JobId';
+    jobName: {
+      displayName: 'JobName';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    jobLabel: {
-      displayName: 'JobLabel';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    latencyBound: {
-      displayName: 'LatencyBound';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    siteId: {
-      displayName: 'SiteId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    submittedAt: {
+      displayName: 'SubmittedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -104,34 +98,32 @@ export namespace routeMovableJob {
   };
 
   /**
-   * Select the highest-scoring eligible ComputeSite for a movable job, create a RoutingDecision, and link the job to the site. Refuses to route pinned or latency-bound jobs.
+   * Route a deferrable job to the highest-scoring eligible compute site and create a RoutingDecision.
    */
   export interface Params {
-    readonly carbonSavingsGrams?: ActionParam.PrimitiveType<'double'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly decisionId?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly energyBudgetKwh?: ActionParam.PrimitiveType<'double'> | null;
+    readonly energyBudgetKwh: ActionParam.PrimitiveType<'double'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isMovable: ActionParam.PrimitiveType<'boolean'>;
+    readonly isLatencyBound: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly isPinned: ActionParam.PrimitiveType<'boolean'>;
+    readonly jobName: ActionParam.PrimitiveType<'string'>;
 
-    readonly jobId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly jobLabel: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly latencyBound?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly siteId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly submittedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -141,7 +133,7 @@ export namespace routeMovableJob {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Select the highest-scoring eligible ComputeSite for a movable job, create a RoutingDecision, and link the job to the site. Refuses to route pinned or latency-bound jobs.
+     * Route a deferrable job to the highest-scoring eligible compute site and create a RoutingDecision.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: routeMovableJob.Params,
@@ -156,32 +148,31 @@ export namespace routeMovableJob {
 }
 
 /**
- * Select the highest-scoring eligible ComputeSite for a movable job, create a RoutingDecision, and link the job to the site. Refuses to route pinned or latency-bound jobs.
+ * Route a deferrable job to the highest-scoring eligible compute site and create a RoutingDecision.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} [carbonSavingsGrams]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} [decisionId]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"double">} [energyBudgetKwh]
+ * @param {ActionParam.PrimitiveType<"double">} energyBudgetKwh
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isMovable
- * @param {ActionParam.PrimitiveType<"boolean">} isPinned
- * @param {ActionParam.PrimitiveType<"string">} jobId
- * @param {ActionParam.PrimitiveType<"string">} jobLabel
- * @param {ActionParam.PrimitiveType<"boolean">} [latencyBound]
- * @param {ActionParam.PrimitiveType<"string">} [siteId]
+ * @param {ActionParam.PrimitiveType<"boolean">} isLatencyBound
+ * @param {ActionParam.PrimitiveType<"string">} jobName
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [submittedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface routeMovableJob extends ActionDefinition<routeMovableJob.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'routeMovableJob';
-    description: 'Select the highest-scoring eligible ComputeSite for a movable job, create a RoutingDecision, and link the job to the site. Refuses to route pinned or latency-bound jobs.';
+    description: 'Route a deferrable job to the highest-scoring eligible compute site and create a RoutingDecision.';
     displayName: 'Route Movable Job';
     modifiedEntities: {
       MovableJob: {

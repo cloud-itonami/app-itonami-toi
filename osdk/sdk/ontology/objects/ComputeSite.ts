@@ -4,6 +4,8 @@ import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MovableJob } from './MovableJob.js';
 import type { OkibiHeatDemand } from './OkibiHeatDemand.js';
 import type { RoutingDecision } from './RoutingDecision.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,15 +21,17 @@ import type {
 
 export namespace ComputeSite {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'carbonFactor'
     | 'coolingFactor'
     | 'createdAt'
-    | 'decisionId'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'heatSinkBonus'
-    | 'siteId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'siteName'
     | 'surplusRenewable'
     | 'transparency'
@@ -35,12 +39,20 @@ export namespace ComputeSite {
     | 'validationDigest';
 
   export interface Links {
-    readonly assignedJobs: MovableJob.ObjectSet;
-    readonly decisionRecord: $SingleLinkAccessor<RoutingDecision>;
-    readonly feedsDemands: OkibiHeatDemand.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly decisionSite: $SingleLinkAccessor<RoutingDecision>;
+    readonly fedDemands: OkibiHeatDemand.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly routingSite: $SingleLinkAccessor<MovableJob>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,15 +74,15 @@ export namespace ComputeSite {
     /**
      *   property status: active
      *
-     *   display name: 'DecisionId'
-     */
-    readonly decisionId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -92,9 +104,15 @@ export namespace ComputeSite {
     /**
      *   property status: active
      *
-     *   display name: 'SiteId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly siteId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,16 +164,16 @@ export interface ComputeSite extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ComputeSite';
-  primaryKeyApiName: 'siteId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ComputeSite.ObjectSet;
     props: ComputeSite.Props;
     linksType: ComputeSite.Links;
     strictProps: ComputeSite.StrictProps;
-    requiredProps: 'siteId';
+    requiredProps: 'entityId';
     apiName: 'ComputeSite';
-    description: 'A physical or logical location where compute jobs can execute, scored by carbon, cooling, heat-sink, and transparency factors.';
+    description: 'A physical location hosting compute capacity, scored on carbon, renewable surplus, cooling, heat-sink, and transparency factors.';
     displayName: 'Compute Site';
     icon: {
       type: 'blueprint';
@@ -164,20 +182,28 @@ export interface ComputeSite extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      assignedJobs: $ObjectMetadata.Link<MovableJob, true>;
-      decisionRecord: $ObjectMetadata.Link<RoutingDecision, false>;
-      feedsDemands: $ObjectMetadata.Link<OkibiHeatDemand, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      decisionSite: $ObjectMetadata.Link<RoutingDecision, false>;
+      fedDemands: $ObjectMetadata.Link<OkibiHeatDemand, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      routingSite: $ObjectMetadata.Link<MovableJob, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'siteId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,15 +225,15 @@ export interface ComputeSite extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DecisionId'
-       */
-      decisionId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -229,9 +255,15 @@ export interface ComputeSite extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SiteId'
+       *   display name: 'OntologyVerificationState'
        */
-      siteId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -265,7 +297,7 @@ export interface ComputeSite extends $ObjectTypeDefinition {
     };
     rid: 'ri.ComputeSite';
     status: 'ACTIVE';
-    titleProperty: 'siteId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -275,7 +307,7 @@ export const ComputeSite = {
   type: 'object',
   apiName: 'ComputeSite',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'siteId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ComputeSite',

@@ -2,107 +2,126 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.toicomputerouting.ontology
+(ontology cloud.itonami.toicomputethermalrouting.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-toi")
-  (:iri-base "https://itonami.cloud/ns/toi-compute-routing#")
+  (:iri-base "https://itonami.cloud/ns/toi-compute-thermal-routing#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :toi-compute-routing/ComputeSite
+  (class :toi-compute-thermal-routing/ComputeSite
     (:extends [:kotoba/Resource])
-    (:implements [:toi-compute-routing/DomainGovernedArtifact])
-    (:primary-key :toi-compute-routing/siteId)
-    (:required [:toi-compute-routing/siteId :toi-compute-routing/siteName :toi-compute-routing/carbonFactor :toi-compute-routing/surplusRenewable :toi-compute-routing/coolingFactor :toi-compute-routing/heatSinkBonus :toi-compute-routing/transparency :toi-compute-routing/decisionId])
-    (:invariant "A MovableJob with isPinned=true or latencyBound=true must never have a RoutingDecision created for it; its hostingSite remains unchanged.")
-    (:meaning "Governs the fundamental invariant that compute is treated as a movable thermal load routed through the toi conduit, never coerced when pinne"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :toi-compute-thermal-routing/entityId)
+    (:required [:toi-compute-thermal-routing/entityId :toi-compute-thermal-routing/siteName :toi-compute-thermal-routing/carbonFactor :toi-compute-thermal-routing/surplusRenewable :toi-compute-thermal-routing/coolingFactor :toi-compute-thermal-routing/heatSinkBonus :toi-compute-thermal-routing/transparency])
+    (:invariant "0.30*carbonFactor + 0.25*surplusRenewable + 0.20*coolingFactor + 0.15*heatSinkBonus + 0.10*transparency >= 0.0 and <= 1.0")
+    (:meaning "Enforces that composite site score is computed from weighted factors and remains in [0,1]."))
 
-  (class :toi-compute-routing/MovableJob
+  (class :toi-compute-thermal-routing/MovableJob
     (:extends [:kotoba/Resource])
-    (:implements [:toi-compute-routing/DomainGovernedArtifact])
-    (:primary-key :toi-compute-routing/jobId)
-    (:required [:toi-compute-routing/jobId :toi-compute-routing/jobLabel :toi-compute-routing/isMovable :toi-compute-routing/isPinned :toi-compute-routing/latencyBound :toi-compute-routing/energyBudgetKwh :toi-compute-routing/carbonSavingsGrams :toi-compute-routing/siteId :toi-compute-routing/decisionId])
-    (:invariant "compositeScore must equal 0.30*carbonFactor + 0.25*surplusRenewable + 0.20*coolingFactor + 0.15*heatSinkBonus + 0.10*transparency, with all")
-    (:meaning "Enforces the deterministic scoring formula for ComputeSite composite scores."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :toi-compute-thermal-routing/entityId)
+    (:required [:toi-compute-thermal-routing/entityId :toi-compute-thermal-routing/jobName :toi-compute-thermal-routing/energyBudgetKwh :toi-compute-thermal-routing/isLatencyBound :toi-compute-thermal-routing/submittedAt])
+    (:invariant "fulfilledHeatKwh <= requiredHeatKwh")
+    (:meaning "Guarantees that fulfilled heat never exceeds required heat for any okibi demand."))
 
-  (class :toi-compute-routing/OkibiHeatDemand
+  (class :toi-compute-thermal-routing/OkibiHeatDemand
     (:extends [:kotoba/Resource])
-    (:implements [:toi-compute-routing/DomainGovernedArtifact])
-    (:primary-key :toi-compute-routing/demandId)
-    (:required [:toi-compute-routing/demandId :toi-compute-routing/demandLabel :toi-compute-routing/requiredHeatKwh :toi-compute-routing/currentSupplyKwh :toi-compute-routing/isSatisfied :toi-compute-routing/lastUpdatedAt :toi-compute-routing/siteId])
-    (:invariant "Every MioFlo must reference exactly one MovableJob via sourceJobId, and both avoidedCarbonGrams and reusableHeatKwh must be >= 0.")
-    (:meaning "Ensures MioFlo entries are traceable to their source MovableJob and that savings are non-negative."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :toi-compute-thermal-routing/entityId)
+    (:required [:toi-compute-thermal-routing/entityId :toi-compute-thermal-routing/demandName :toi-compute-thermal-routing/requiredHeatKwh :toi-compute-thermal-routing/fulfilledHeatKwh :toi-compute-thermal-routing/reconciliationStatus :toi-compute-thermal-routing/lastReconciledAt])
+    (:invariant "executionMode == 'VALIDATE_AND_EXECUTE' implies validationDigest is non-empty")
+    (:meaning "Ensures VALIDATE_AND_EXECUTE is only reachable when validationDigest matches."))
 
-  (class :toi-compute-routing/MioFlo
+  (class :toi-compute-thermal-routing/RoutingDecision
     (:extends [:kotoba/Resource])
-    (:implements [:toi-compute-routing/DomainGovernedArtifact])
-    (:primary-key :toi-compute-routing/floId)
-    (:required [:toi-compute-routing/floId :toi-compute-routing/floLabel :toi-compute-routing/avoidedCarbonGrams :toi-compute-routing/reusableHeatKwh :toi-compute-routing/sourceJobId :toi-compute-routing/recordedAt :toi-compute-routing/jobId])
-    (:invariant "currentSupplyKwh must never exceed requiredHeatKwh; isSatisfied is true if and only if currentSupplyKwh >= requiredHeatKwh.")
-    (:meaning "Maintains thermal equilibrium for OkibiHeatDemand nodes receiving waste heat from compute sites."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :toi-compute-thermal-routing/entityId)
+    (:required [:toi-compute-thermal-routing/entityId :toi-compute-thermal-routing/compositeScore :toi-compute-thermal-routing/decisionRationale :toi-compute-thermal-routing/decidedAt :toi-compute-thermal-routing/isFinalized])
+    (:invariant "egressPermitted == false implies no MioFlo with flowType 'energy' may target this site")
+    (:meaning "Enforces Green-Cross ADR-2608130100 egress policy on compute sites."))
 
-  (class :toi-compute-routing/RoutingDecision
+  (class :toi-compute-thermal-routing/MioFlo
     (:extends [:kotoba/Resource])
-    (:implements [:toi-compute-routing/DomainGovernedArtifact])
-    (:primary-key :toi-compute-routing/decisionId)
-    (:required [:toi-compute-routing/decisionId :toi-compute-routing/selectedSiteId :toi-compute-routing/decisionScore :toi-compute-routing/wasCoerced :toi-compute-routing/decidedAt])
-    (:invariant "A Murakumo or donated-mesh ComputeSite with a lower carbonFactor may still outrank a commercial GPU site if its transparency score compensat")
-    (:meaning "Encodes the G2/Rider §2(i) principle that transparency is a net score bonus, not a vendor ban."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :toi-compute-thermal-routing/entityId)
+    (:required [:toi-compute-thermal-routing/entityId :toi-compute-thermal-routing/flowType :toi-compute-thermal-routing/volumeKwh :toi-compute-thermal-routing/recordedAt :toi-compute-thermal-routing/isValidated])
+    (:invariant "isFinalized == true implies decidedAt is immutable")
+    (:meaning "Prevents mutation of a finalized routing decision."))
 
-  (relation :toi-compute-routing/siteAssignedJobs
-    (:from :toi-compute-routing/ComputeSite)
-    (:to :toi-compute-routing/MovableJob)
-    (:foreign-key :toi-compute-routing/siteId))
+  (relation :toi-compute-thermal-routing/jobRoutedToSite
+    (:from :toi-compute-thermal-routing/MovableJob)
+    (:to :toi-compute-thermal-routing/ComputeSite)
+    (:foreign-key :toi-compute-thermal-routing/entityId))
 
-  (relation :toi-compute-routing/jobGeneratedFlo
-    (:from :toi-compute-routing/MovableJob)
-    (:to :toi-compute-routing/MioFlo)
-    (:foreign-key :toi-compute-routing/jobId))
+  (relation :toi-compute-thermal-routing/siteFeedsHeatToDemand
+    (:from :toi-compute-thermal-routing/ComputeSite)
+    (:to :toi-compute-thermal-routing/OkibiHeatDemand)
+    (:foreign-key :toi-compute-thermal-routing/entityId))
 
-  (relation :toi-compute-routing/siteFeedsOkibi
-    (:from :toi-compute-routing/ComputeSite)
-    (:to :toi-compute-routing/OkibiHeatDemand)
-    (:foreign-key :toi-compute-routing/siteId))
+  (relation :toi-compute-thermal-routing/decisionForJob
+    (:from :toi-compute-thermal-routing/RoutingDecision)
+    (:to :toi-compute-thermal-routing/MovableJob)
+    (:foreign-key :toi-compute-thermal-routing/entityId))
 
-  (relation :toi-compute-routing/decisionSelectedSite
-    (:from :toi-compute-routing/RoutingDecision)
-    (:to :toi-compute-routing/ComputeSite)
-    (:foreign-key :toi-compute-routing/decisionId))
+  (relation :toi-compute-thermal-routing/decisionAtSite
+    (:from :toi-compute-thermal-routing/RoutingDecision)
+    (:to :toi-compute-thermal-routing/ComputeSite)
+    (:foreign-key :toi-compute-thermal-routing/entityId))
 
-  (relation :toi-compute-routing/decisionForJob
-    (:from :toi-compute-routing/RoutingDecision)
-    (:to :toi-compute-routing/MovableJob)
-    (:foreign-key :toi-compute-routing/decisionId))
+  (relation :toi-compute-thermal-routing/flowFromSiteToDemand
+    (:from :toi-compute-thermal-routing/MioFlo)
+    (:to :toi-compute-thermal-routing/OkibiHeatDemand)
+    (:foreign-key :toi-compute-thermal-routing/entityId))
 
-  (action :toi-compute-routing/score-compute-site
-    (:target :toi-compute-routing/ComputeSite)
+  (cross-relation :toi-compute-thermal-routing/toiComputeThermalRoutingToRepositoryAnchor
+    (:from :toi-compute-thermal-routing/ComputeSite)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :toi-compute-thermal-routing/repositoryAnchorId))
+
+  (cross-relation :toi-compute-thermal-routing/toiComputeThermalRoutingToCanonicalParent
+    (:from :toi-compute-thermal-routing/ComputeSite)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :toi-compute-thermal-routing/canonicalTargetId))
+
+  (action :toi-compute-thermal-routing/score-compute-site
+    (:target :toi-compute-thermal-routing/ComputeSite)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Recompute the composite site score using the weighted formula (carbon, renewable, cooling, heat-sink, transparency) and update lastScoredAt."))
+    (:meaning "Recompute the composite site score using carbon-factor, surplus-renewable, cooling-factor, heat-sink-bonus, and transparency weights."))
 
-  (action :toi-compute-routing/route-movable-job
-    (:target :toi-compute-routing/MovableJob)
+  (action :toi-compute-thermal-routing/route-movable-job
+    (:target :toi-compute-thermal-routing/MovableJob)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Select the highest-scoring eligible ComputeSite for a movable job, create a RoutingDecision, and link the job to the site. Refuses to route pinned or latency-bound jobs."))
+    (:meaning "Route a deferrable job to the highest-scoring eligible compute site and create a RoutingDecision."))
 
-  (action :toi-compute-routing/record-mio-flo
-    (:target :toi-compute-routing/MioFlo)
+  (action :toi-compute-thermal-routing/reconcile-okibi-demand
+    (:target :toi-compute-thermal-routing/OkibiHeatDemand)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create a flo ledger entry capturing avoided carbon and reusable heat from a completed routed job."))
+    (:meaning "Reconcile fulfilled heat against required heat for an okibi demand record."))
 
-  (action :toi-compute-routing/reconcile-okibi-demand
-    (:target :toi-compute-routing/OkibiHeatDemand)
+  (action :toi-compute-thermal-routing/record-mio-flo
+    (:target :toi-compute-thermal-routing/MioFlo)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Update currentSupplyKwh and isSatisfied based on active heat-sink links from ComputeSites."))
+    (:meaning "Record an energy or heat flow event between a compute site and an okibi heat demand."))
 
-  (action :toi-compute-routing/deactivate-compute-site
-    (:target :toi-compute-routing/ComputeSite)
+  (action :toi-compute-thermal-routing/deactivate-compute-site
+    (:target :toi-compute-thermal-routing/ComputeSite)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Set isActive to false, preventing new job routing to this site while preserving existing assignments."))
+    (:meaning "Mark a compute site as inactive, preventing new job routing to it."))
 
 )

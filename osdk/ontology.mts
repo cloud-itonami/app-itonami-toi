@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-toi under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,23 +128,25 @@ export const objComputeSite = defineObject({
   apiName: "ComputeSite",
   displayName: "Compute Site",
   pluralDisplayName: "Compute Sites",
-  description: "A physical or logical location where compute jobs can execute, scored by carbon, cooling, heat-sink, and transparency factors.",
-  primaryKeyPropertyApiName: "siteId",
-  titlePropertyApiName: "siteId",
+  description: "A physical location hosting compute capacity, scored on carbon, renewable surplus, cooling, heat-sink, and transparency factors.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    siteId: str(),
+    entityId: str(),
     siteName: str(),
     carbonFactor: dbl(),
     surplusRenewable: dbl(),
     coolingFactor: dbl(),
     heatSinkBonus: dbl(),
     transparency: dbl(),
-    decisionId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -110,24 +156,23 @@ export const objMovableJob = defineObject({
   apiName: "MovableJob",
   displayName: "Movable Job",
   pluralDisplayName: "Movable Jobs",
-  description: "A deferrable compute workload that can be routed to any site with sufficient capacity; never coerced if latency-bound or pinned.",
-  primaryKeyPropertyApiName: "jobId",
-  titlePropertyApiName: "jobId",
+  description: "A deferrable compute workload that can be routed across sites as an energy-flow valve.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    jobId: str(),
-    jobLabel: str(),
-    isMovable: bool(),
-    isPinned: bool(),
-    latencyBound: bool(),
+    entityId: str(),
+    jobName: str(),
     energyBudgetKwh: dbl(),
-    carbonSavingsGrams: dbl(),
-    siteId: str(),
-    decisionId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isLatencyBound: bool(),
+    submittedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -137,47 +182,24 @@ export const objOkibiHeatDemand = defineObject({
   apiName: "OkibiHeatDemand",
   displayName: "Okibi Heat Demand",
   pluralDisplayName: "Okibi Heat Demands",
-  description: "A thermal demand node that receives waste heat from compute sites, converting compute waste into useful thermal energy.",
-  primaryKeyPropertyApiName: "demandId",
-  titlePropertyApiName: "demandId",
+  description: "A thermal demand record that receives waste heat from compute sites via the Energy Order Protocol.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    demandId: str(),
-    demandLabel: str(),
+    entityId: str(),
+    demandName: str(),
     requiredHeatKwh: dbl(),
-    currentSupplyKwh: dbl(),
-    isSatisfied: bool(),
-    lastUpdatedAt: ts(),
-    siteId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objMioFlo = defineObject({
-  apiName: "MioFlo",
-  displayName: "Mio Flo",
-  pluralDisplayName: "Mio Flos",
-  description: "A unit of routed savings representing avoided carbon and reusable heat, tracked as a cumulative ledger entry.",
-  primaryKeyPropertyApiName: "floId",
-  titlePropertyApiName: "floId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    floId: str(),
-    floLabel: str(),
-    avoidedCarbonGrams: dbl(),
-    reusableHeatKwh: dbl(),
-    sourceJobId: str(),
-    recordedAt: ts(),
-    jobId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    fulfilledHeatKwh: dbl(),
+    reconciliationStatus: str(),
+    lastReconciledAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -187,115 +209,98 @@ export const objRoutingDecision = defineObject({
   apiName: "RoutingDecision",
   displayName: "Routing Decision",
   pluralDisplayName: "Routing Decisions",
-  description: "An immutable record of a site-selection decision made by the toi scoring engine for a movable job.",
-  primaryKeyPropertyApiName: "decisionId",
-  titlePropertyApiName: "decisionId",
+  description: "An immutable record of where a movable job was routed and the score that drove the decision.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    decisionId: str(),
-    selectedSiteId: str(),
-    decisionScore: dbl(),
-    wasCoerced: bool(),
+    entityId: str(),
+    compositeScore: dbl(),
+    decisionRationale: str(),
     decidedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isFinalized: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkSiteAssignedJobs = defineLink({
-  apiName: "siteAssignedJobs",
+export const objMioFlo = defineObject({
+  apiName: "MioFlo",
+  displayName: "Mio Flo",
+  pluralDisplayName: "Mio Flos",
+  description: "A flow record tracking energy and heat movement between compute sites and okibi demands.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    flowType: str(),
+    volumeKwh: dbl(),
+    recordedAt: ts(),
+    isValidated: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkJobRoutedToSite = defineLink({
+  apiName: "jobRoutedToSite",
   one: {
-    object: objComputeSite,
+    object: objMovableJob,
     metadata: {
-      apiName: "assignedJobs",
-      displayName: "assignedJobs",
-      pluralDisplayName: "assignedJobs",
+      apiName: "routedJobs",
+      displayName: "routedJobs",
+      pluralDisplayName: "routedJobs",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objMovableJob,
+    object: objComputeSite,
     metadata: {
-      apiName: "hostingSite",
-      displayName: "hostingSite",
-      pluralDisplayName: "hostingSite",
+      apiName: "routingSite",
+      displayName: "routingSite",
+      pluralDisplayName: "routingSite",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "siteId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkJobGeneratedFlo = defineLink({
-  apiName: "jobGeneratedFlo",
-  one: {
-    object: objMovableJob,
-    metadata: {
-      apiName: "generatedFlos",
-      displayName: "generatedFlos",
-      pluralDisplayName: "generatedFlos",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objMioFlo,
-    metadata: {
-      apiName: "sourceJob",
-      displayName: "sourceJob",
-      pluralDisplayName: "sourceJob",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "jobId",
-});
-
-export const linkSiteFeedsOkibi = defineLink({
-  apiName: "siteFeedsOkibi",
+export const linkSiteFeedsHeatToDemand = defineLink({
+  apiName: "siteFeedsHeatToDemand",
   one: {
     object: objComputeSite,
     metadata: {
-      apiName: "feedsDemands",
-      displayName: "feedsDemands",
-      pluralDisplayName: "feedsDemands",
+      apiName: "fedDemands",
+      displayName: "fedDemands",
+      pluralDisplayName: "fedDemands",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objOkibiHeatDemand,
     metadata: {
-      apiName: "receivingDemand",
-      displayName: "receivingDemand",
-      pluralDisplayName: "receivingDemand",
+      apiName: "feedingSite",
+      displayName: "feedingSite",
+      pluralDisplayName: "feedingSite",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "siteId",
-});
-
-export const linkDecisionSelectedSite = defineLink({
-  apiName: "decisionSelectedSite",
-  one: {
-    object: objRoutingDecision,
-    metadata: {
-      apiName: "selectedByDecisions",
-      displayName: "selectedByDecisions",
-      pluralDisplayName: "selectedByDecisions",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objComputeSite,
-    metadata: {
-      apiName: "decisionRecord",
-      displayName: "decisionRecord",
-      pluralDisplayName: "decisionRecord",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "decisionId",
+  manyForeignKeyProperty: "entityId",
 });
 
 export const linkDecisionForJob = defineLink({
@@ -303,32 +308,124 @@ export const linkDecisionForJob = defineLink({
   one: {
     object: objRoutingDecision,
     metadata: {
-      apiName: "decisionsForJobs",
-      displayName: "decisionsForJobs",
-      pluralDisplayName: "decisionsForJobs",
+      apiName: "decisions",
+      displayName: "decisions",
+      pluralDisplayName: "decisions",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objMovableJob,
     metadata: {
-      apiName: "decisionSubject",
-      displayName: "decisionSubject",
-      pluralDisplayName: "decisionSubject",
+      apiName: "decisionJob",
+      displayName: "decisionJob",
+      pluralDisplayName: "decisionJob",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "decisionId",
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkDecisionAtSite = defineLink({
+  apiName: "decisionAtSite",
+  one: {
+    object: objRoutingDecision,
+    metadata: {
+      apiName: "siteDecisions",
+      displayName: "siteDecisions",
+      pluralDisplayName: "siteDecisions",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objComputeSite,
+    metadata: {
+      apiName: "decisionSite",
+      displayName: "decisionSite",
+      pluralDisplayName: "decisionSite",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkFlowFromSiteToDemand = defineLink({
+  apiName: "flowFromSiteToDemand",
+  one: {
+    object: objMioFlo,
+    metadata: {
+      apiName: "targetDemands",
+      displayName: "targetDemands",
+      pluralDisplayName: "targetDemands",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objOkibiHeatDemand,
+    metadata: {
+      apiName: "sourceFlow",
+      displayName: "sourceFlow",
+      pluralDisplayName: "sourceFlow",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "toiComputeThermalRoutingToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "toiComputeThermalRoutingGovernedRecords",
+      displayName: "toiComputeThermalRoutingGovernedRecords",
+      pluralDisplayName: "toiComputeThermalRoutingGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objComputeSite,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "toiComputeThermalRoutingToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "toiComputeThermalRoutingDomainItems",
+      displayName: "toiComputeThermalRoutingDomainItems",
+      pluralDisplayName: "toiComputeThermalRoutingDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objComputeSite,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionScoreComputeSite = defineCreateObjectAction({
   objectType: objComputeSite,
   apiName: "score-compute-site",
   displayName: "Score Compute Site",
-  description: "Recompute the composite site score using the weighted formula (carbon, renewable, cooling, heat-sink, transparency) and update lastScoredAt.",
+  description: "Recompute the composite site score using carbon-factor, surplus-renewable, cooling-factor, heat-sink-bonus, and transparency weights.",
   status: "active",
   parameterConfiguration: {
-    siteId: reqStr(),
+    entityId: reqStr(),
     siteName: reqStr(),
     carbonFactor: reqDbl(),
     surplusRenewable: reqDbl(),
@@ -344,32 +441,13 @@ export const actionRouteMovableJob = defineCreateObjectAction({
   objectType: objMovableJob,
   apiName: "route-movable-job",
   displayName: "Route Movable Job",
-  description: "Select the highest-scoring eligible ComputeSite for a movable job, create a RoutingDecision, and link the job to the site. Refuses to route pinned or latency-bound jobs.",
+  description: "Route a deferrable job to the highest-scoring eligible compute site and create a RoutingDecision.",
   status: "active",
   parameterConfiguration: {
-    jobId: reqStr(),
-    jobLabel: reqStr(),
-    isMovable: reqBool(),
-    isPinned: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRecordMioFlo = defineCreateObjectAction({
-  objectType: objMioFlo,
-  apiName: "record-mio-flo",
-  displayName: "Record Mio Flo",
-  description: "Create a flo ledger entry capturing avoided carbon and reusable heat from a completed routed job.",
-  status: "active",
-  parameterConfiguration: {
-    floId: reqStr(),
-    floLabel: reqStr(),
-    avoidedCarbonGrams: reqDbl(),
-    reusableHeatKwh: reqDbl(),
+    entityId: reqStr(),
+    jobName: reqStr(),
+    energyBudgetKwh: reqDbl(),
+    isLatencyBound: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -382,13 +460,32 @@ export const actionReconcileOkibiDemand = defineCreateObjectAction({
   objectType: objOkibiHeatDemand,
   apiName: "reconcile-okibi-demand",
   displayName: "Reconcile Okibi Demand",
-  description: "Update currentSupplyKwh and isSatisfied based on active heat-sink links from ComputeSites.",
+  description: "Reconcile fulfilled heat against required heat for an okibi demand record.",
   status: "active",
   parameterConfiguration: {
-    demandId: reqStr(),
-    demandLabel: reqStr(),
+    entityId: reqStr(),
+    demandName: reqStr(),
     requiredHeatKwh: reqDbl(),
-    currentSupplyKwh: reqDbl(),
+    fulfilledHeatKwh: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRecordMioFlo = defineCreateObjectAction({
+  objectType: objMioFlo,
+  apiName: "record-mio-flo",
+  displayName: "Record Mio Flo",
+  description: "Record an energy or heat flow event between a compute site and an okibi heat demand.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    flowType: reqStr(),
+    volumeKwh: reqDbl(),
+    recordedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -401,10 +498,10 @@ export const actionDeactivateComputeSite = defineCreateObjectAction({
   objectType: objComputeSite,
   apiName: "deactivate-compute-site",
   displayName: "Deactivate Compute Site",
-  description: "Set isActive to false, preventing new job routing to this site while preserving existing assignments.",
+  description: "Mark a compute site as inactive, preventing new job routing to it.",
   status: "active",
   parameterConfiguration: {
-    siteId: reqStr(),
+    entityId: reqStr(),
     siteName: reqStr(),
     carbonFactor: reqDbl(),
     surplusRenewable: reqDbl(),

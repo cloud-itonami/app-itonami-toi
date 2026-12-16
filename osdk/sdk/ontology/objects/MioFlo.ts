@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MovableJob } from './MovableJob.js';
+import type { OkibiHeatDemand } from './OkibiHeatDemand.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,31 +17,32 @@ import type {
 
 export namespace MioFlo {
   export type PropertyKeys =
-    | 'avoidedCarbonGrams'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'floId'
-    | 'floLabel'
+    | 'flowType'
     | 'governanceStatus'
-    | 'jobId'
+    | 'isValidated'
+    | 'ontologyVerificationState'
     | 'recordedAt'
-    | 'reusableHeatKwh'
-    | 'sourceJobId'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'volumeKwh';
 
   export interface Links {
-    readonly sourceJob: $SingleLinkAccessor<MovableJob>;
+    readonly targetDemands: OkibiHeatDemand.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AvoidedCarbonGrams'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly avoidedCarbonGrams: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,21 +58,21 @@ export namespace MioFlo {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'FloId'
+     *   display name: 'FlowType'
      */
-    readonly floId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'FloLabel'
-     */
-    readonly floLabel: $PropType['string'] | undefined;
+    readonly flowType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,9 +82,15 @@ export namespace MioFlo {
     /**
      *   property status: active
      *
-     *   display name: 'JobId'
+     *   display name: 'IsValidated'
      */
-    readonly jobId: $PropType['string'] | undefined;
+    readonly isValidated: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -93,15 +100,9 @@ export namespace MioFlo {
     /**
      *   property status: active
      *
-     *   display name: 'ReusableHeatKwh'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly reusableHeatKwh: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SourceJobId'
-     */
-    readonly sourceJobId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -114,6 +115,12 @@ export namespace MioFlo {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VolumeKwh'
+     */
+    readonly volumeKwh: $PropType['double'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -135,16 +142,16 @@ export interface MioFlo extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'MioFlo';
-  primaryKeyApiName: 'floId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: MioFlo.ObjectSet;
     props: MioFlo.Props;
     linksType: MioFlo.Links;
     strictProps: MioFlo.StrictProps;
-    requiredProps: 'floId';
+    requiredProps: 'entityId';
     apiName: 'MioFlo';
-    description: 'A unit of routed savings representing avoided carbon and reusable heat, tracked as a cumulative ledger entry.';
+    description: 'A flow record tracking energy and heat movement between compute sites and okibi demands.';
     displayName: 'Mio Flo';
     icon: {
       type: 'blueprint';
@@ -153,24 +160,24 @@ export interface MioFlo extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceJob: $ObjectMetadata.Link<MovableJob, false>;
+      targetDemands: $ObjectMetadata.Link<OkibiHeatDemand, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'floId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AvoidedCarbonGrams'
+       *   display name: 'CanonicalTargetId'
        */
-      avoidedCarbonGrams: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,21 +193,21 @@ export interface MioFlo extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'FloId'
+       *   display name: 'FlowType'
        */
-      floId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'FloLabel'
-       */
-      floLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      flowType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,9 +217,15 @@ export interface MioFlo extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'JobId'
+       *   display name: 'IsValidated'
        */
-      jobId: $PropertyDef<'string', 'nullable', 'single'>;
+      isValidated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,15 +235,9 @@ export interface MioFlo extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ReusableHeatKwh'
+       *   display name: 'RepositoryAnchorId'
        */
-      reusableHeatKwh: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SourceJobId'
-       */
-      sourceJobId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -243,10 +250,16 @@ export interface MioFlo extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VolumeKwh'
+       */
+      volumeKwh: $PropertyDef<'double', 'nullable', 'single'>;
     };
     rid: 'ri.MioFlo';
     status: 'ACTIVE';
-    titleProperty: 'floId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -256,7 +269,7 @@ export const MioFlo = {
   type: 'object',
   apiName: 'MioFlo',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'floId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.MioFlo',

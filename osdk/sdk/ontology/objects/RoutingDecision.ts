@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ComputeSite } from './ComputeSite.js';
 import type { MovableJob } from './MovableJob.js';
+import type { ComputeSite } from './ComputeSite.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,24 +18,39 @@ import type {
 
 export namespace RoutingDecision {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'compositeScore'
     | 'createdAt'
     | 'decidedAt'
-    | 'decisionId'
-    | 'decisionScore'
+    | 'decisionRationale'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'selectedSiteId'
+    | 'isFinalized'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'wasCoerced';
+    | 'validationDigest';
 
   export interface Links {
-    readonly decisionsForJobs: MovableJob.ObjectSet;
-    readonly selectedByDecisions: ComputeSite.ObjectSet;
+    readonly decisions: MovableJob.ObjectSet;
+    readonly siteDecisions: ComputeSite.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompositeScore'
+     */
+    readonly compositeScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -51,21 +66,21 @@ export namespace RoutingDecision {
     /**
      *   property status: active
      *
-     *   display name: 'DecisionId'
+     *   display name: 'DecisionRationale'
      */
-    readonly decisionId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'DecisionScore'
-     */
-    readonly decisionScore: $PropType['double'] | undefined;
+    readonly decisionRationale: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -81,9 +96,21 @@ export namespace RoutingDecision {
     /**
      *   property status: active
      *
-     *   display name: 'SelectedSiteId'
+     *   display name: 'IsFinalized'
      */
-    readonly selectedSiteId: $PropType['string'] | undefined;
+    readonly isFinalized: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -96,12 +123,6 @@ export namespace RoutingDecision {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WasCoerced'
-     */
-    readonly wasCoerced: $PropType['boolean'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -123,16 +144,16 @@ export interface RoutingDecision extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'RoutingDecision';
-  primaryKeyApiName: 'decisionId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: RoutingDecision.ObjectSet;
     props: RoutingDecision.Props;
     linksType: RoutingDecision.Links;
     strictProps: RoutingDecision.StrictProps;
-    requiredProps: 'decisionId';
+    requiredProps: 'entityId';
     apiName: 'RoutingDecision';
-    description: 'An immutable record of a site-selection decision made by the toi scoring engine for a movable job.';
+    description: 'An immutable record of where a movable job was routed and the score that drove the decision.';
     displayName: 'Routing Decision';
     icon: {
       type: 'blueprint';
@@ -141,19 +162,31 @@ export interface RoutingDecision extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      decisionsForJobs: $ObjectMetadata.Link<MovableJob, true>;
-      selectedByDecisions: $ObjectMetadata.Link<ComputeSite, true>;
+      decisions: $ObjectMetadata.Link<MovableJob, true>;
+      siteDecisions: $ObjectMetadata.Link<ComputeSite, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'decisionId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompositeScore'
+       */
+      compositeScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -169,21 +202,21 @@ export interface RoutingDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DecisionId'
+       *   display name: 'DecisionRationale'
        */
-      decisionId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DecisionScore'
-       */
-      decisionScore: $PropertyDef<'double', 'nullable', 'single'>;
+      decisionRationale: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,9 +232,21 @@ export interface RoutingDecision extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SelectedSiteId'
+       *   display name: 'IsFinalized'
        */
-      selectedSiteId: $PropertyDef<'string', 'nullable', 'single'>;
+      isFinalized: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -214,16 +259,10 @@ export interface RoutingDecision extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WasCoerced'
-       */
-      wasCoerced: $PropertyDef<'boolean', 'nullable', 'single'>;
     };
     rid: 'ri.RoutingDecision';
     status: 'ACTIVE';
-    titleProperty: 'decisionId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -233,7 +272,7 @@ export const RoutingDecision = {
   type: 'object',
   apiName: 'RoutingDecision',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'decisionId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.RoutingDecision',
